@@ -1,3 +1,4 @@
+import attachments from './recordAttachments.json'
 import type { BasePage } from '@/lib/site/site.types'
 
 export type RecordType = 'recap' | 'story' | 'resource' | 'project'
@@ -82,6 +83,16 @@ function normalizeRelatedSlug(value: string): string {
   )
 }
 
+// Local mirrors are keyed by attachment, so replacing a Notion cover invalidates the match.
+const recordAttachments: Record<string, string> = attachments
+
+function resolveRecordCover(src: string) {
+  const local = src.replace(/^https?:\/\/(?:www\.)?ignai\.cn(?=\/images\/activity-records\/)/i, '')
+  const id = local.match(/(?:^|\/image\/)attachment(?:%3A|:)([a-f0-9-]{36})(?:%3A|:)/i)?.[1]
+  const file = id && recordAttachments[id.toLowerCase()]
+  return file ? `/images/activity-records/${file}.webp` : local
+}
+
 export function normalizeRecord(page: BasePage): RecordItem {
   const start = page?.date?.start
   const end = page?.date?.end
@@ -91,7 +102,7 @@ export function normalizeRecord(page: BasePage): RecordItem {
     type: categoryLabelToType(page?.category),
     dateText: formatRecordDateRange(start, end),
     dateStatus: start ? 'confirmed' : 'unknown',
-    cover: page?.cover || page?.pageCoverThumbnail || '',
+    cover: resolveRecordCover(page?.cover || page?.pageCover || page?.pageCoverThumbnail || ''),
     excerpt: page?.summary ?? '',
     tags: Array.isArray(page?.tags) ? page.tags : []
   }

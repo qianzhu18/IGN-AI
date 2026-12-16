@@ -171,14 +171,14 @@ export default function JoinPage({
       <section className="relative z-10 px-5 py-16 sm:px-6 lg:py-24">
         <div className="join-page-shell">
           <div className="join-page-kicker border-b border-white/10 pb-9">
-            <p className="join-card-eyebrow">Join IGNAI</p>
+            <p className="join-card-eyebrow">Join the Open Lab</p>
             <h1 className="mt-5 text-[2.4rem] font-semibold leading-[1.1] text-white sm:text-[3.2rem]">
-              先建立连接，
+              带着问题上场，
               <br />
-              再慢慢成为成员。
+              把想法做成现实。
             </h1>
             <p className="mt-5 text-base leading-8 text-white/60 sm:text-lg">
-              提交加入意向和成员资料草稿，和 IGNAI 社区建立第一层连接。也可以先用微信扫码联系社区管理者。
+              这是 IGNAI AI Community & Open Lab 的共创入口。带上你想解决的问题、正在推进的项目或擅长的技能，和队友一起组队、做 Demo、进入真实场景验证。也可以直接扫码联系社区管理者。
             </p>
           </div>
 
@@ -197,13 +197,13 @@ export default function JoinPage({
   );
 }
 
-export function getServerSideProps() {
+export function getStaticProps() {
   return {
     props: {
       experienceMode: getJoinExperienceMode(),
       externalFormUrl: process.env.NEXT_PUBLIC_JOIN_FORM_URL?.trim() || "",
-      pageTitle: "加入社区 | IGNAI",
-      pageDescription: "提交加入意向和成员资料草稿，和 IGNAI 社区建立第一层连接。",
+      pageTitle: "加入 Open Lab | IGNAI",
+      pageDescription: "加入 IGNAI AI Community & Open Lab，围绕 AI 研究、产品原型、黑客松和生活社会议题组队实践，把想法带进真实场景。",
     },
   };
 }

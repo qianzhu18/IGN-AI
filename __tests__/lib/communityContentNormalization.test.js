@@ -62,3 +62,22 @@ describe('Notion community content normalization', () => {
     })
   })
 })
+
+describe('Record cover previews', () => {
+  it('uses the local mirror only for the matching Notion attachment', () => {
+    const id = '42e58a87-6d50-4e04-ab6c-dc5ebc270ba4'
+    const cover = `https://www.notion.so/image/attachment%3A${id}%3A640.webp?table=block`
+    expect(normalizeRecord({ cover }).cover).toBe(
+      '/images/activity-records/guanchai-conference-2026-record.webp'
+    )
+    const updated = cover.replace(id, '11111111-1111-1111-1111-111111111111')
+    expect(normalizeRecord({ cover: updated }).cover).toBe(updated)
+  })
+
+  it('uses original site artwork before thumbnails and leaves missing covers empty', () => {
+    const pageCover = 'https://www.ignai.cn/images/activity-records/openclaw-sharing.webp'
+    expect(normalizeRecord({ pageCover, pageCoverThumbnail: '/thumb' }).cover)
+      .toBe('/images/activity-records/openclaw-sharing.webp')
+    expect(normalizeRecord({}).cover).toBe('')
+  })
+})

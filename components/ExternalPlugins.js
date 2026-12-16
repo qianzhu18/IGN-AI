@@ -3,7 +3,7 @@ import { convertInnerUrl } from '@/lib/db/notion/convertInnerUrl'
 import { isBrowser, loadExternalResource } from '@/lib/utils'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/router'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { GlobalStyle } from './GlobalStyle'
 import { initGoogleAdsense } from './GoogleAdsense'
 
@@ -180,6 +180,13 @@ const ExternalPlugin = props => {
     IMG_SHADOW
   ])
 
+  // 第三方 <script> 不能参与首屏 hydration。浏览器会挪走或补上这些节点，
+  // 和服务端 HTML 对不上，于是报 Expected server HTML to contain a matching <script>。
+  const [scriptsReady, setScriptsReady] = useState(false)
+  useEffect(() => {
+    setScriptsReady(true)
+  }, [])
+
   const router = useRouter()
   const allNavPages = props?.allNavPages
   useEffect(() => {
@@ -253,7 +260,7 @@ const ExternalPlugin = props => {
       {ANALYTICS_51LA_ID && ANALYTICS_51LA_CK && <LA51 />}
       {COZE_BOT_ID && <Coze />}
 
-      {ANALYTICS_51LA_ID && ANALYTICS_51LA_CK && (
+      {scriptsReady && ANALYTICS_51LA_ID && ANALYTICS_51LA_CK && (
         <>
           <script id='LA_COLLECT' src='//sdk.51.la/js-sdk-pro.min.js' defer />
           {/* <script async dangerouslySetInnerHTML={{
@@ -264,7 +271,7 @@ const ExternalPlugin = props => {
         </>
       )}
 
-      {CHATBASE_ID && (
+      {scriptsReady && CHATBASE_ID && (
         <>
           <script
             id={CHATBASE_ID}
@@ -284,7 +291,8 @@ const ExternalPlugin = props => {
         </>
       )}
 
-      {(CLARITY_ID || CLARITY_IGNAI_CN_ID || CLARITY_YANGLAISHE_CN_ID) && (
+      {scriptsReady &&
+        (CLARITY_ID || CLARITY_IGNAI_CN_ID || CLARITY_YANGLAISHE_CN_ID) && (
         <>
           <script
             async
@@ -318,7 +326,7 @@ const ExternalPlugin = props => {
         </>
       )}
 
-      {COMMENT_DAO_VOICE_ID && (
+      {scriptsReady && COMMENT_DAO_VOICE_ID && (
         <>
           {/* DaoVoice 反馈 */}
           <script
@@ -381,14 +389,16 @@ const ExternalPlugin = props => {
 
       {/* {COMMENT_TWIKOO_ENV_ID && <script defer src={COMMENT_TWIKOO_CDN_URL} />} */}
 
-      {COMMENT_ARTALK_SERVER && <script defer src={COMMENT_ARTALK_JS} />}
+      {scriptsReady && COMMENT_ARTALK_SERVER && (
+        <script defer src={COMMENT_ARTALK_JS} />
+      )}
 
-      {COMMENT_TIDIO_ID && (
+      {scriptsReady && COMMENT_TIDIO_ID && (
         <script async src={`//code.tidio.co/${COMMENT_TIDIO_ID}.js`} />
       )}
 
       {/* gitter聊天室 */}
-      {COMMENT_GITTER_ROOM && (
+      {scriptsReady && COMMENT_GITTER_ROOM && (
         <>
           <script
             src='https://sidecar.gitter.im/dist/sidecar.v1.js'
@@ -409,7 +419,7 @@ const ExternalPlugin = props => {
       )}
 
       {/* 百度统计 */}
-      {ANALYTICS_BAIDU_ID && (
+      {scriptsReady && ANALYTICS_BAIDU_ID && (
         <script
           async
           dangerouslySetInnerHTML={{
@@ -427,7 +437,7 @@ const ExternalPlugin = props => {
       )}
 
       {/* 站长统计 */}
-      {ANALYTICS_CNZZ_ID && (
+      {scriptsReady && ANALYTICS_CNZZ_ID && (
         <script
           async
           dangerouslySetInnerHTML={{
@@ -439,12 +449,12 @@ const ExternalPlugin = props => {
       )}
 
       {/* UMAMI 统计 */}
-      {UMAMI_ID && (
+      {scriptsReady && UMAMI_ID && (
         <script async defer src={UMAMI_HOST} data-website-id={UMAMI_ID}></script>
       )}
 
       {/* 谷歌统计 */}
-      {ANALYTICS_GOOGLE_ID && (
+      {scriptsReady && ANALYTICS_GOOGLE_ID && (
         <>
           <script
             async
@@ -467,7 +477,7 @@ const ExternalPlugin = props => {
       )}
 
       {/* Matomo 统计 */}
-      {MATOMO_HOST_URL && MATOMO_SITE_ID && (
+      {scriptsReady && MATOMO_HOST_URL && MATOMO_SITE_ID && (
         <script
           async
           dangerouslySetInnerHTML={{

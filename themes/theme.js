@@ -6,6 +6,18 @@ import { getQueryParam, getQueryVariable, isBrowser } from '../lib/utils'
 
 // 在next.config.js中扫描所有主题
 export const { THEMES = [] } = getConfig()?.publicRuntimeConfig || {}
+// Register the active community theme before Next.js preloads dynamic modules.
+const ignaiLayouts = {
+  LayoutBase: dynamic(() => import('@/themes/ignai').then(m => m.LayoutBase)),
+  LayoutIndex: dynamic(() => import('@/themes/ignai').then(m => m.LayoutIndex)),
+  LayoutSlug: dynamic(() => import('@/themes/ignai').then(m => m.LayoutSlug)),
+  LayoutArchive: dynamic(() => import('@/themes/ignai').then(m => m.LayoutArchive)),
+  LayoutPostList: dynamic(() => import('@/themes/ignai').then(m => m.LayoutPostList)),
+  LayoutSearch: dynamic(() => import('@/themes/ignai').then(m => m.LayoutSearch)),
+  LayoutCategoryIndex: dynamic(() => import('@/themes/ignai').then(m => m.LayoutCategoryIndex)),
+  LayoutTagIndex: dynamic(() => import('@/themes/ignai').then(m => m.LayoutTagIndex)),
+  Layout404: dynamic(() => import('@/themes/ignai').then(m => m.Layout404))
+}
 const baseLayoutCache = new Map()
 const layoutByThemeCache = new Map()
 let domFixTimer = null
@@ -81,6 +93,7 @@ const getCurrentTheme = (router, fallbackTheme) => {
  */
 export const getBaseLayoutByTheme = theme => {
   const normalizedTheme = normalizeThemeName(theme)
+  if (normalizedTheme === 'ignai') return ignaiLayouts.LayoutBase
   if (baseLayoutCache.has(normalizedTheme)) {
     return baseLayoutCache.get(normalizedTheme)
   }
@@ -120,6 +133,7 @@ export const DynamicLayout = props => {
 export const useLayoutByTheme = ({ layoutName, theme }) => {
   const router = useRouter()
   const themeQuery = getCurrentTheme(router, theme)
+  if (themeQuery === 'ignai') return ignaiLayouts[layoutName] || ignaiLayouts.LayoutSlug
   const cacheKey = `${themeQuery}:${layoutName}`
 
   if (layoutByThemeCache.has(cacheKey)) {

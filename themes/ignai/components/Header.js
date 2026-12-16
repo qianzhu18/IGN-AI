@@ -95,7 +95,7 @@ function DesktopNavItem({ item, onIntent }) {
     return (
       <SmartLink
         href={item.href}
-        prefetch={false}
+        onFocus={() => onIntent(item.href)}
         onMouseEnter={() => onIntent(item.href)}
         onTouchStart={() => onIntent(item.href)}
         className='ignai-nav-link text-sm transition duration-200'
@@ -292,7 +292,7 @@ export const Header = props => {
               </button>
               <SmartLink
                 href='/join'
-                prefetch={false}
+                onFocus={() => prefetchOnIntent('/join')}
                 onMouseEnter={() => prefetchOnIntent('/join')}
                 onTouchStart={() => prefetchOnIntent('/join')}
                 data-analytics-event='click_join_community'
@@ -403,7 +403,7 @@ export const Header = props => {
                   <li key={item.label || index}>
                     <SmartLink
                       href={item.href}
-                      prefetch={false}
+                      prefetch={showMenu ? null : false}
                       onTouchStart={() => prefetchOnIntent(item.href)}
                       className='ignai-mobile-menu-link block rounded-xl px-5 py-3 text-sm transition-colors'
                     >

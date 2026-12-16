@@ -34,12 +34,12 @@ export function UpcomingEventsSection({ notionEvents = [] }) {
 
   if (mergedEvents.length === 0) {
     return (
-      <section id='upcoming-events' className='ignai-home-section'>
+      <section id='events' className='ignai-home-section'>
         <div className='ignai-section-divider' />
         <div className='ignai-section-atmosphere' />
         <div className='ignai-home-container'>
           <Reveal className='text-center'>
-            <p className='section-eyebrow'>Events</p>
+            <p className='section-eyebrow'>下一场</p>
             <h2 className='section-title mt-6'>下一次见面，<br />正在准备。</h2>
             <p className='section-body mt-6 max-w-md mx-auto'>
               现在还没有开放报名的活动。先来认识我们，下一次活动、项目共创或合作机会有消息时，我们会优先告诉你。
@@ -56,13 +56,13 @@ export function UpcomingEventsSection({ notionEvents = [] }) {
   }
 
   return (
-    <section id='upcoming-events' className='ignai-home-section'>
+    <section id='events' className='ignai-home-section'>
       <div className='ignai-section-divider' />
       <div className='ignai-section-atmosphere' />
       <div className='ignai-home-container'>
         <Reveal className='flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between'>
           <div>
-            <p className='section-eyebrow'>Next up</p>
+            <p className='section-eyebrow'>下一场</p>
             <h2 className='section-title mt-6 max-w-[13ch]'>
               下一场见面，
               <br />

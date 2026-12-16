@@ -107,7 +107,7 @@ const RecordDetailPage = ({
               <img
                 src={record.cover}
                 alt={`${record.title} 社区记录封面`}
-                className='aspect-[16/9] w-full object-cover'
+                className='mx-auto h-auto max-h-[85vh] w-full object-contain'
               />
             </div>
           )}
@@ -297,8 +297,8 @@ export async function getStaticProps({ params, locale }) {
 
   const allRecordItems = getAllRecords(allRecords)
   const relatedEventSlugs = new Set(recordItem.relatedEventSlugs || [])
-  const relatedEvents = normalizeEventList(allEvents).filter(event =>
-    relatedEventSlugs.has(event.slug)
+  const relatedEvents = normalizeEventList(allEvents).filter(
+    event => relatedEventSlugs.has(event.slug)
   )
   const moreRecords = allRecordItems
     .filter(item => item.slug !== recordItem.slug)

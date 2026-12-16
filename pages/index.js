@@ -4,6 +4,7 @@ import {
   fetchEventsFromOfficialAPI,
   fetchGlobalAllData,
   fetchMembersFromOfficialAPI,
+  fetchRecordsFromOfficialAPI,
   getPostBlocks,
   getMembersForScatter
 } from '@/lib/db/SiteDataApi'
@@ -66,10 +67,12 @@ export async function getStaticProps(req) {
   const { locale } = req
   const from = 'index'
   const props = await fetchGlobalAllData({ from, locale })
-  const [freshMembers, freshEvents] = await Promise.all([
+  const [freshMembers, freshEvents, freshRecords] = await Promise.all([
     fetchMembersFromOfficialAPI(),
-    fetchEventsFromOfficialAPI()
+    fetchEventsFromOfficialAPI(),
+    props.allRecords?.length ? [] : fetchRecordsFromOfficialAPI()
   ])
+  props.allRecords = mergeOfficialPages(props.allRecords || [], freshRecords)
   if (freshMembers.length > 0) {
     props.allMembers = freshMembers
   }

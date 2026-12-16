@@ -1991,7 +1991,7 @@ const ignaiThemeCss = `
       }
       @media (min-width: 640px) {
         #theme-proxio .ignai-signal-grid {
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(2, 1fr);
         }
         #theme-proxio .ignai-signal-grid > div:not(:first-child) {
           border-left: 1px solid rgba(255, 255, 255, 0.1);
@@ -2080,6 +2080,7 @@ const ignaiThemeCss = `
       }
 
       #theme-proxio .ignai-mobile-toggle {
+        z-index: 41;
         color: var(--ignai-nav-hover);
         border: 1px solid var(--ignai-border);
         background: var(--ignai-card-strong);
@@ -2777,6 +2778,17 @@ const rigStyle = `
     transition: background 0.2s;
   }
   #theme-proxio .rig-faq-q:hover { background: var(--rig-card-hover-bg); }
+  #theme-proxio .rig-faq-item { border-bottom: 1px solid var(--rig-border); }
+  #theme-proxio .rig-faq-item + .rig-faq-item { border-top: 0; }
+  #theme-proxio .rig-faq-q:focus-visible { outline: 2px solid var(--rig-heat); outline-offset: -3px; }
+  #theme-proxio .rig-faq-q::-webkit-details-marker { display: none; }
+  #theme-proxio .rig-faq-toggle { position: relative; width: 18px; height: 18px; flex: none; margin-left: 1rem; }
+  #theme-proxio .rig-faq-toggle::before, #theme-proxio .rig-faq-toggle::after { content: ''; position: absolute; background: var(--rig-heat); left: 2px; top: 8px; width: 14px; height: 2px; }
+  #theme-proxio .rig-faq-toggle::after { transform: rotate(90deg); transition: transform .2s ease; }
+  #theme-proxio .rig-faq-item[open] .rig-faq-toggle::after { transform: rotate(0); }
+  #theme-proxio .rig-faq-link { display: inline-block; color: var(--rig-heat); margin-top: .75rem; }
+  #theme-proxio .rig-faq-answer { padding: 0 1.5rem 1.4rem; color: var(--rig-paper-70); font-size: .95rem; line-height: 1.8; }
+
   #theme-proxio .rig-faq-a {
     padding: 0 1.5rem; max-height: 0; overflow: hidden;
     color: var(--rig-paper-70); font-size: 0.9rem; line-height: 1.6;
@@ -3147,14 +3159,221 @@ const rigStyle = `
     box-shadow: 0 0 8px #34d39988;
   }
 
+  /* --- Community narrative (ConNeXT-aligned structure) --- */
+  #theme-proxio .rig-hero--community {
+    padding-bottom: 3.2rem;
+  }
+  #theme-proxio .rig-hero-inner--split {
+    max-width: var(--rig-max-w);
+    grid-template-columns: minmax(0, 1.25fr) minmax(240px, 340px);
+    justify-content: stretch;
+    align-items: end;
+    gap: 3rem;
+  }
+  #theme-proxio .rig-hero--community .rig-hero-copy {
+    align-items: flex-start;
+    text-align: left;
+  }
+  #theme-proxio .rig-hero--community h1,
+  #theme-proxio .rig-hero--community .rig-hero-sub {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  #theme-proxio .rig-hero--community h1 {
+    max-width: 12ch;
+    font-size: clamp(3.2rem, 5.8vw, 5.5rem);
+  }
+  #theme-proxio .rig-hero--community .rig-hero-sub {
+    max-width: 38rem;
+  }
+  #theme-proxio .rig-hero--community .rig-hero-actions {
+    justify-content: flex-start;
+  }
+  #theme-proxio .rig-spotlight {
+    display: flex;
+    min-height: 280px;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    padding: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--rig-hero-title) 18%, transparent);
+    background:
+      linear-gradient(180deg, transparent, color-mix(in srgb, #07080c 78%, transparent)),
+      color-mix(in srgb, var(--rig-heat) 18%, var(--rig-hero-visual-bg));
+    color: var(--rig-hero-title);
+    text-decoration: none;
+  }
+  #theme-proxio .rig-spotlight:hover {
+    border-color: color-mix(in srgb, var(--rig-heat) 55%, transparent);
+  }
+  #theme-proxio .rig-spotlight-kicker,
+  #theme-proxio .rig-spotlight-meta,
+  #theme-proxio .rig-spotlight-date span {
+    font: 800 0.68rem/1 'Rig Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  #theme-proxio .rig-spotlight-kicker { color: var(--rig-heat); }
+  #theme-proxio .rig-spotlight-date {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0.4rem 0 0;
+  }
+  #theme-proxio .rig-spotlight-date strong {
+    font: 400 4.4rem/0.85 'Rig Chalet', sans-serif;
+  }
+  #theme-proxio .rig-spotlight h2 {
+    margin: 0;
+    font: 600 1.25rem/1.35 'Rig Sans', sans-serif;
+  }
+  #theme-proxio .rig-spotlight-meta { opacity: 0.72; }
+  #theme-proxio .rig-ticker {
+    margin-top: 0;
+    border-bottom: 1px solid var(--rig-border);
+  }
+  #theme-proxio .rig-split-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+    gap: 2.5rem;
+    align-items: end;
+  }
+  #theme-proxio .rig-section-index {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 0 1rem;
+    color: var(--rig-heat);
+    font: 800 0.72rem/1 'Rig Mono', monospace;
+    letter-spacing: 0.12em;
+  }
+  #theme-proxio .rig-section-index span {
+    color: var(--rig-paper);
+  }
+  #theme-proxio .rig-section-index--center {
+    justify-content: center;
+  }
+  #theme-proxio .rig-split-head .rig-section-title {
+    text-align: left;
+    max-width: 12ch;
+  }
+  #theme-proxio .rig-split-head-aside p {
+    margin: 0;
+    color: var(--rig-paper-70);
+    font-size: 0.98rem;
+    line-height: 1.7;
+  }
+  #theme-proxio .rig-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.1rem;
+    color: var(--rig-paper);
+    font: 800 0.78rem/1 'Rig Mono', monospace;
+    text-decoration: none;
+  }
+  #theme-proxio .rig-text-link:hover { color: var(--rig-heat); }
+  #theme-proxio .rig-who-support {
+    max-width: 46rem;
+    margin: 1.5rem 0 0;
+    color: var(--rig-paper-50);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+  #theme-proxio .rig-who-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 2.5rem;
+    border: 1px solid var(--rig-border);
+    background: var(--rig-border);
+  }
+  #theme-proxio .rig-who-stat {
+    padding: 1.4rem 1.2rem 1.2rem;
+    background: var(--ignai-card-strong);
+  }
+  #theme-proxio .rig-who-stat strong {
+    display: block;
+    color: var(--rig-heat);
+    font: 400 2.6rem/0.95 'Rig Chalet', sans-serif;
+  }
+  #theme-proxio .rig-who-stat span {
+    display: block;
+    margin-top: 0.45rem;
+    color: var(--rig-paper-70);
+    font: 800 0.68rem/1.3 'Rig Mono', monospace;
+  }
+  #theme-proxio .rig-cap-card--link {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+  #theme-proxio .rig-cap-meta {
+    margin-top: auto;
+    padding-top: 1.4rem;
+    color: var(--rig-heat);
+    font: 800 0.68rem/1 'Rig Mono', monospace;
+    letter-spacing: 0.08em;
+  }
+  #theme-proxio .rig-case-list {
+    margin-top: 2.4rem;
+    border-top: 1px solid var(--rig-border);
+  }
+  #theme-proxio .rig-case-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.15rem 0.2rem;
+    border-bottom: 1px solid var(--rig-border);
+    color: inherit;
+    text-decoration: none;
+  }
+  #theme-proxio .rig-case-row:hover b { color: var(--rig-heat); }
+  #theme-proxio .rig-case-row strong {
+    color: var(--rig-heat);
+    font: 800 0.68rem/1.3 'Rig Mono', monospace;
+  }
+  #theme-proxio .rig-case-row b {
+    display: block;
+    color: var(--rig-paper);
+    font: 600 1.05rem/1.35 'Rig Sans', sans-serif;
+  }
+  #theme-proxio .rig-case-row em {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--rig-paper-50);
+    font-style: normal;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  #theme-proxio .rig-case-row i {
+    color: var(--rig-paper-50);
+    font-style: normal;
+  }
+  #theme-proxio .rig-cta-actions {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
   /* --- 响应式 --- */
   @media (max-width: 959px) {
     #theme-proxio .rig-hero {
       padding: 5rem 0 3rem;
     }
-    #theme-proxio .rig-hero-inner {
+    #theme-proxio .rig-hero-inner,
+    #theme-proxio .rig-hero-inner--split {
       grid-template-columns: 1fr;
       gap: 2rem;
+    }
+    #theme-proxio .rig-split-head,
+    #theme-proxio .rig-who-stats {
+      grid-template-columns: 1fr;
     }
     #theme-proxio .rig-hero h1 {
       max-width: 820px;
@@ -3282,6 +3501,241 @@ const rigStyle = `
     #theme-proxio .rig-content-lines::before,
     #theme-proxio .rig-content-lines::after { display: none; }
     #theme-proxio .rig-cta { padding: 4rem 1.5rem; }
+    #theme-proxio .rig-hero--community h1 {
+      max-width: none;
+    }
+    #theme-proxio .rig-case-row {
+      grid-template-columns: 1fr auto;
+    }
+    #theme-proxio .rig-case-row strong {
+      grid-column: 1 / -1;
+    }
+    #theme-proxio .rig-cta-actions .rig-btn {
+      width: auto;
+    }
+  }
+
+  /* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 */
+  #theme-proxio {
+    --brand-ink: #252630;
+    --brand-ivory: #fffaf3;
+    --brand-paper: #fcf9f4;
+    --brand-ember: #b93812;
+  }
+  html.light #theme-proxio {
+    --ignai-bg: var(--brand-paper);
+    --rig-paper: var(--brand-ink);
+    --rig-heat: var(--brand-ember);
+  }
+  #theme-proxio .ignai-home-shell { background: var(--ignai-bg); }
+  #theme-proxio .ud-header {
+    background: var(--ignai-bg);
+  }
+  #theme-proxio .ud-header .ignai-header-shell { min-height: 0; }
+  #theme-proxio .ud-header .ignai-header-brand-lockup { padding-block: 14px; gap: 5px; }
+  #theme-proxio .ud-header .ignai-header-join {
+    border-radius: 100px;
+    background: var(--rig-paper);
+    color: var(--ignai-bg);
+    box-shadow: none;
+    border: none;
+  }
+  #theme-proxio .ud-header .ignai-theme-toggle { border: none; background: transparent; }
+  #theme-proxio .brand-cover {
+    position: relative;
+    height: clamp(425px, 41.66vw, max(38vw, 82svh));
+    background: var(--brand-ivory);
+    overflow: clip;
+  }
+  #theme-proxio .brand-cover h1 { margin: 0; height: 100%; }
+  #theme-proxio .brand-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 44%;
+  }
+  #theme-proxio .brand-actions {
+    position: absolute;
+    inset: 68% 0 auto;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+  #theme-proxio .brand-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 23px;
+    gap: 12px;
+    border-radius: 40px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--brand-ink);
+    background: color-mix(in srgb,var(--brand-ivory) 72%,transparent);
+    border: 1px solid color-mix(in srgb,var(--brand-ink) 32%,transparent);
+    transition: background .2s, color .2s;
+  }
+  #theme-proxio .brand-actions .brand-primary {
+    background: var(--brand-ink);
+    color: var(--brand-ivory);
+  }
+  #theme-proxio .brand-actions a:hover,
+  #theme-proxio .ud-header .ignai-header-join:hover {
+    background: var(--brand-ember);
+    color: var(--brand-ivory);
+  }
+  #theme-proxio .ignai-home-shell .rig-section {
+    padding-block: clamp(48px, 5.5vw, 88px);
+    border-bottom: 1px solid var(--rig-border);
+  }
+  #theme-proxio .ignai-home-shell .rig-section-title {
+    max-width: none;
+    font-family: inherit;
+    font-size: clamp(24px, 3.25vw, 48px);
+    font-weight: 600;
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+  #theme-proxio .rig-split-head .rig-split-head-aside p {
+    line-height: 1.9;
+    font-weight: 400;
+    color: var(--ignai-text-soft);
+  }
+  #theme-proxio .rig-section .rig-section-index { color: var(--rig-heat); letter-spacing: .1em; }
+  #theme-proxio .ignai-home-shell section[id] { scroll-margin-top: 80px; }
+  @media (min-aspect-ratio: 5/2) and (min-width: 1060px) {
+    #theme-proxio .brand-cover { height: 39vw; }
+  }
+  @media (max-width: 700px) {
+    #theme-proxio .brand-cover { height: clamp(432px, 122vw, 580px); }
+    #theme-proxio .brand-cover img { object-position: 48% 50%; }
+    /* Repeat only the painted corners outside the central wordmark. */
+    #theme-proxio .brand-cover::before,
+    #theme-proxio .brand-cover::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      height: 31%;
+      mask-composite: intersect;
+      background: url('/brand/ignai/cover.webp') left top / auto 250% no-repeat;
+      mask-image: linear-gradient(to bottom, black, transparent), linear-gradient(155deg, black 24%, transparent 77%);
+      pointer-events: none;
+    }
+    #theme-proxio .brand-cover::after {
+      inset: auto 0 0;
+      background-position: right bottom;
+      mask-image: linear-gradient(to top, black, transparent), linear-gradient(335deg, black 24%, transparent 77%);
+    }
+    #theme-proxio .brand-actions { gap: 9px; z-index: 1; }
+    #theme-proxio .brand-actions a { padding-inline: 14px; font-size: 13px; gap: 6px; }
+    #theme-proxio .ignai-home-shell .rig-split-head { grid-template-columns: minmax(0,1fr); gap: 18px; }
+    #theme-proxio .ignai-home-shell .rig-section-title { font-size: clamp(23px, 7vw, 34px); }
+  }
+  #theme-proxio .ignai-home-shell .rig-who-stats {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    border-inline: none;
+    text-align: center;
+  }
+  #theme-proxio .rig-who-stats .rig-who-stat {
+    background: var(--ignai-bg);
+    padding: 24px 3px;
+  }
+  #theme-proxio .rig-who-stats .rig-who-stat strong {
+    font: 600 clamp(22px, 3vw, 40px)/1.2 system-ui, sans-serif;
+  }
+  #theme-proxio .rig-who-stats .rig-who-stat span { font: inherit; font-size: clamp(11px, 1vw, 14px); }
+  #theme-proxio .ignai-home-shell .rig-cap-card,
+  #theme-proxio .ignai-home-shell .ignai-unified-card { border-radius: 16px; }
+  #theme-proxio .ignai-home-shell .rig-case-row { padding-block: 24px; }
+  #theme-proxio .ignai-home-shell .rig-faq-item {
+    border: none;
+    border-bottom: 1px solid var(--rig-border);
+    background: transparent;
+    border-radius: 0;
+  }
+  #theme-proxio .ignai-home-shell .rig-cta-title,
+  #theme-proxio .ignai-home-shell .section-title {
+    font-family: inherit;
+    font-size: clamp(24px, 3.25vw, 48px);
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+    max-width: none;
+  }
+  #theme-proxio .ignai-home-shell .rig-cta-actions .rig-btn {
+    border-radius: 50px;
+    clip-path: none;
+    white-space: nowrap;
+  }
+  #theme-proxio .ignai-home-shell .rig-cta-glow { display: none; }
+  #theme-proxio .rig-cta::before,
+  #theme-proxio .rig-cta::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(30%, 540px);
+    background: url('/brand/ignai/cover.webp') left top / auto 140% no-repeat;
+    mask-image: radial-gradient(ellipse 100% 100% at left top, black, transparent 88%);
+    pointer-events: none;
+  }
+  #theme-proxio .rig-cta::after {
+    inset: 0 0 0 auto;
+    background-position: right bottom;
+    mask-image: radial-gradient(ellipse 100% 100% at right bottom, black, transparent 88%);
+  }
+  @media (max-width: 700px) {
+    #theme-proxio .rig-cta::before, #theme-proxio .rig-cta::after { width: 26%; height: 36%; }
+    #theme-proxio .rig-cta::after { top: auto; }
+    #theme-proxio .ignai-home-shell .rig-cta-actions { flex-wrap: wrap; }
+  }
+
+  #theme-proxio .record-feature-media {
+    position: relative;
+    order: -1;
+    background: var(--rig-card-bg);
+    aspect-ratio: 2 / 1;
+  }
+  #theme-proxio .record-feature-media[data-cover$="/xwaitai-ai-for-x-hangzhou-2026-record.webp"] {
+    background: #050c16;
+    aspect-ratio: 3 / 1;
+  }
+  #theme-proxio .record-feature-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  #theme-proxio .record-tile-media {
+    margin: -1.25rem -1.25rem 1.25rem;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  #theme-proxio .record-tile-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (min-width: 1024px) {
+    #theme-proxio .record-feature-media[data-cover] { aspect-ratio: auto; order: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #theme-proxio .record-tile-media img { transition: transform .35s ease; }
+    #theme-proxio a:hover .record-tile-media img { transform: scale(1.035); }
+  }
+  #theme-proxio .brand-record-cover[data-cover$="/xwaitai-ai-for-x-hangzhou-2026-record.webp"] {
+    background: #050c16;
+  }
+  #theme-proxio .brand-record-cover[data-cover$="/xwaitai-ai-for-x-hangzhou-2026-record.webp"] img {
+    object-fit: contain;
+  }
+  #theme-proxio .brand-record-cover[data-cover$="/guanchai-conference-2026-record.webp"] img {
+    object-position: center 19%;
+  }
+  #theme-proxio .brand-record-cover[data-cover$="/ai-comic-drama-camp-2026-record.webp"] img {
+    object-position: center 10%;
   }
 `
 

@@ -10,16 +10,40 @@ export function FieldNotesSection({ records = [] }) {
     href: `/records/${record.slug}`
   }))
 
-  if (displayItems.length === 0) return null
+  if (displayItems.length === 0) {
+    return (
+      <section id='moments' className='ignai-home-section'>
+        <div className='ignai-section-divider' />
+        <div className='ignai-home-container'>
+          <Reveal>
+            <p className='section-eyebrow'>03 · 社区现场</p>
+            <h2 className='section-title mt-6 max-w-[13ch]'>
+              已经发生的故事，
+              <br />
+              留在现场。
+            </h2>
+            <p className='section-body mt-6'>
+              活动结束后的复盘、跨城见面和合作记录会集中出现在这里。
+            </p>
+            <div className='mt-8'>
+              <SmartLink href='/records' className='ignai-cta-secondary'>
+                查看社区现场
+              </SmartLink>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    )
+  }
 
   return (
-    <section id='field-notes' className='ignai-home-section'>
+    <section id='moments' className='ignai-home-section'>
       <div className='ignai-section-divider' />
       <div className='ignai-section-atmosphere' />
       <div className='ignai-home-container'>
         <Reveal className='flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between'>
           <div>
-            <p className='section-eyebrow'>From the community</p>
+            <p className='section-eyebrow'>03 · 社区现场</p>
             <h2 className='section-title mt-6 max-w-[13ch]'>
               我们一起做过的事，
               <br />
@@ -78,14 +102,18 @@ export function FieldNotesSection({ records = [] }) {
                 </div>
 
                 <div className='px-5 sm:px-6'>
-                  <div className='relative aspect-[2.05] w-full overflow-hidden rounded-lg border border-white/8'>
-                    <Image
-                      src={item.cover}
-                      alt=''
-                      fill
-                      sizes='(max-width: 1024px) 100vw, 50vw'
-                      className='object-cover transition duration-500 group-hover:scale-[1.015]'
-                    />
+                  <div hidden={!item.cover} data-cover={item.cover} className='brand-record-cover relative aspect-[2.05] w-full overflow-hidden rounded-lg border border-white/8'>
+                    {item.cover && (
+                      <Image
+                        key={item.cover}
+                        src={item.cover}
+                        alt=''
+                        fill
+                        sizes='(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px'
+                        className='object-cover transition duration-500 group-hover:scale-[1.015]'
+                        onError={event => { event.currentTarget.parentElement.hidden = true }}
+                      />
+                    )}
                   </div>
                 </div>
 

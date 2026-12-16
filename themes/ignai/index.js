@@ -18,6 +18,7 @@ import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 import { BackToTopButton } from './components/BackToTopButton'
 import Footer from './components/Footer'
+import { Reveal } from './components/Reveal'
 import { Header } from './components/Header'
 import CONFIG from './config'
 import { Style } from './style'
@@ -36,6 +37,11 @@ import {
 import SearchInput from './components/SearchInput'
 import { SVG404 } from './components/svg/SVG404'
 import { ArticleLock } from './components/ArticleLock'
+import {
+  getEventHref,
+  isPublicUpcomingEvent,
+  normalizeEventList
+} from '@/lib/utils/event'
 import { siteContent as siteContentFallback } from '@/src/content/site'
 import {
   whatIsContent as whatIsContentFallback
@@ -50,18 +56,13 @@ function resolveSection(notionConfig, sectionKey, fallback) {
   return notionConfig?.[key] || fallback
 }
 
-const BackgroundFX = dynamic(
-  () => import('./components/BackgroundFX').then(mod => mod.BackgroundFX),
-  { ssr: false }
-)
-
 const UpcomingEventsSection = dynamic(
   () => import('./components/sections/UpcomingEventsSection').then(mod => mod.UpcomingEventsSection),
-  { ssr: false }
+  { ssr: true }
 )
 const FieldNotesSection = dynamic(
   () => import('./components/sections/FieldNotesSection').then(mod => mod.FieldNotesSection),
-  { ssr: false }
+  { ssr: true }
 )
 const CommunityRolesSection = dynamic(
   () => import('./components/sections/CommunityRolesSection').then(mod => mod.CommunityRolesSection),
@@ -72,46 +73,12 @@ const JoinSection = dynamic(
   { ssr: false }
 )
 
-const MOTION_EASE = [0.22, 1, 0.36, 1]
-const MOTION_VIEWPORT = { once: true, amount: 0.18 }
-
-function Reveal({
-  children,
-  className = '',
-  delay = 0,
-  duration = 0.8,
-  y = 28,
-  blur = true
-}) {
-  const initialFilter = blur
-    ? 'brightness(0.92) contrast(0.98) blur(4px)'
-    : 'brightness(0.92) contrast(0.98)'
-  const finalFilter = blur
-    ? 'brightness(1) contrast(1) blur(0px)'
-    : 'brightness(1) contrast(1)'
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0.24, y: Math.min(y, 18), filter: initialFilter }}
-      whileInView={{ opacity: 1, y: 0, filter: finalFilter }}
-      viewport={MOTION_VIEWPORT}
-      transition={{ duration, delay, ease: MOTION_EASE }}
-    >
-      {children}
-    </motion.div>
-  )
-}
-
 /**
  * IGNAI 布局框架
  * 基于 proxio 骨架，爆改为 IGNAI 品牌社区官网
  */
 const LayoutBase = props => {
   const { children } = props
-  const cursorGlowRef = useRef(null)
-  const router = useRouter()
-  const isHomePage = router.pathname === '/'
-
   useEffect(() => {
     loadWowJS()
   }, [])
@@ -133,76 +100,12 @@ const LayoutBase = props => {
     return () => window.clearTimeout(timer)
   }, [])
 
-  useEffect(() => {
-    const glow = cursorGlowRef.current
-    if (!glow || !isHomePage) return
-    const media = window.matchMedia('(pointer: fine)')
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (!media.matches || reducedMotion.matches) return
-
-    let frame = 0
-    let x = -500
-    let y = -500
-    const handleMove = (e) => {
-      x = e.clientX
-      y = e.clientY
-      if (frame) return
-      frame = window.requestAnimationFrame(() => {
-        glow.style.transform = `translate3d(${x}px, ${y}px, 0)`
-        frame = 0
-      })
-    }
-    window.addEventListener('mousemove', handleMove, { passive: true })
-    return () => {
-      window.removeEventListener('mousemove', handleMove)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [isHomePage])
-
   return (
     <div
       id='theme-proxio'
       className={`${siteConfig('FONT_STYLE')} min-h-screen flex-col flex dark:bg-dark scroll-smooth`}
     >
       <Style />
-      {isHomePage && <BackgroundFX />}
-
-      {/* Grid Lines — 92px grid pattern */}
-      <div
-        aria-hidden='true'
-        className='ignai-grid-overlay pointer-events-none fixed inset-0 z-0'
-      />
-
-      {/* Noise Overlay — CSS SVG filter */}
-      <div aria-hidden='true' className='ignai-noise-overlay' />
-
-      <div aria-hidden='true' className='ignai-background-field pointer-events-none fixed inset-0 z-0' />
-
-      {/* Cursor Glow — 桌面端鼠标跟随光晕 */}
-      {isHomePage && (
-        <div
-          ref={cursorGlowRef}
-          aria-hidden='true'
-          className='ignai-cursor-glow'
-          style={{ transform: 'translate3d(-500px, -500px, 0)' }}
-        />
-      )}
-
-      {/* Rig 覆盖效果：首页保留动态质感，子页面避免常驻绘制拖慢跳转 */}
-      {isHomePage && (
-        <>
-          <div aria-hidden='true' className='rig-scanlines' />
-          <div aria-hidden='true' className='rig-rgb-fringe' />
-          <div aria-hidden='true' className='rig-content-lines' />
-        </>
-      )}
-      {/* Rig noise SVG filter */}
-      <svg aria-hidden='true' style={{ position: 'absolute', width: 0, height: 0 }}>
-        <filter id='rig-grainy'>
-          <feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch' />
-        </filter>
-      </svg>
-
       <Header {...props} />
       <div id='main-wrapper' className='grow'>
         {children}
@@ -217,13 +120,23 @@ const LayoutBase = props => {
  * 首页布局 — IGNAI 品牌社区
  */
 const LayoutIndex = props => {
-  const notionConfig = props?.NOTION_CONFIG
+  const events = props.allEvents || []
   return (
     <main className='ignai-home-shell'>
       <RigHeroSection />
-      <RigTrustStrip />
-      {siteConfig('IGNAI_EVENTS_ENABLE', CONFIG.IGNAI_EVENTS_ENABLE) && <UpcomingEventsSection notionEvents={props.allEvents || []} />}
-      {siteConfig('IGNAI_FIELDNOTES_ENABLE', CONFIG.IGNAI_FIELDNOTES_ENABLE) && <FieldNotesSection records={props.allRecords || []} />}
+      <RigWhoSection />
+      <RigOpenLabSection />
+      {siteConfig('IGNAI_EVENTS_ENABLE', CONFIG.IGNAI_EVENTS_ENABLE) &&
+        normalizeEventList(events).some(event => isPublicUpcomingEvent(event)) && (
+          <UpcomingEventsSection notionEvents={events} />
+        )}
+      {siteConfig('IGNAI_FIELDNOTES_ENABLE', CONFIG.IGNAI_FIELDNOTES_ENABLE) && (
+        <FieldNotesSection records={props.allRecords || []} />
+      )}
+      <HomeArticlesSection posts={props.latestPosts || []} />
+      <RigCommunityStories events={events} />
+      <RigCasesSection />
+      <RigFAQSection />
       <RigCTASection />
     </main>
   )
@@ -477,7 +390,7 @@ function HeroSection({ notionConfig }) {
               </p>
               <span className='ignai-hero-brand-divider' />
               <p className='ignai-hero-brand-context'>
-                长沙 AI Community
+                Changsha · AI Community & Open Lab
               </p>
             </div>
             <p className='ignai-hero-tagline text-white'>
@@ -493,9 +406,9 @@ function HeroSection({ notionConfig }) {
           </div>
 
           <h1 className='ignai-hero-manifesto mt-9'>
-            在 AGI 到来之前，
+            把 AI 做出来，
             <br />
-            先点燃一群真实行动的人。
+            把改变带进现实。
           </h1>
           <p className='ignai-hero-summary mt-6'>
             <span className='text-white/92'>{siteContent.heroSummary}</span>
@@ -507,13 +420,13 @@ function HeroSection({ notionConfig }) {
               href='/join'
               className='ignai-motion-cta ignai-hero-cta ignai-hero-cta--primary inline-flex items-center justify-center rounded-[14px] px-7 py-4 text-[0.95rem] font-semibold text-white transition'
             >
-              加入社区
+              发起一次共创
             </SmartLink>
             <SmartLink
               href='/events'
               className='ignai-hero-cta ignai-hero-cta--secondary inline-flex items-center justify-center rounded-[14px] px-7 py-4 text-[0.95rem] font-medium text-white/88 transition'
             >
-              查看活动
+              看作品与现场
             </SmartLink>
           </div>
 
@@ -635,7 +548,7 @@ function WhatIsSection({ notionConfig }) {
           </p>
           <div className='mt-8 flex flex-col gap-4 sm:flex-row'>
             <SmartLink href='/join' className='ignai-cta-primary'>
-              加入社区
+              发起一次共创
             </SmartLink>
           </div>
         </Reveal>
@@ -669,97 +582,94 @@ function WhatIsSection({ notionConfig }) {
    ================================================================ */
 
 function RigHeroSection() {
-  const title = siteConfig('RIG_HERO_TITLE', CONFIG.RIG_HERO_TITLE)
-  const sub = siteConfig('RIG_HERO_SUB', CONFIG.RIG_HERO_SUB)
   const cta1Text = siteConfig('RIG_HERO_CTA_1', CONFIG.RIG_HERO_CTA_1)
   const cta1Url = siteConfig('RIG_HERO_CTA_1_URL', CONFIG.RIG_HERO_CTA_1_URL)
   const cta2Text = siteConfig('RIG_HERO_CTA_2', CONFIG.RIG_HERO_CTA_2)
   const cta2Url = siteConfig('RIG_HERO_CTA_2_URL', CONFIG.RIG_HERO_CTA_2_URL)
-  const quickPaths = siteConfig('RIG_HERO_PATHS', CONFIG.RIG_HERO_PATHS)
 
   return (
-    <section className='rig-hero'>
-      <div aria-hidden='true' className='rig-hero-artwash' />
-      <div className='rig-hero-inner'>
-        <div className='rig-hero-copy'>
-          <Reveal>
-            <div className='rig-hero-kicker'>
-              <span className='rig-hero-kicker-dot' />
-              Changsha AI Community
-            </div>
-          </Reveal>
-          <Reveal delay={0.06}>
-            <h1 dangerouslySetInnerHTML={{ __html: title }} />
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className='rig-hero-sub'>{sub}</p>
-          </Reveal>
-          <Reveal delay={0.16}>
-            <div className='rig-hero-actions'>
-              <SmartLink
-                href={cta1Url}
-                className='rig-btn rig-btn--dark'
-                data-analytics-event='click_join_community'
-                data-analytics-label='home_hero_primary'
-                data-analytics-prop-placement='home_hero'
-              >
-                {cta1Text}
-              </SmartLink>
-              <SmartLink
-                href={cta2Url}
-                className='rig-btn rig-btn--outline'
-                data-analytics-event='click_view_events'
-                data-analytics-label='home_hero_secondary'
-                data-analytics-prop-placement='home_hero'
-              >
-                {cta2Text}
-              </SmartLink>
-            </div>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div className='rig-hero-paths' aria-label='选择你的下一步'>
-              {quickPaths.map(path => (
-                <SmartLink key={path.label} href={path.href} className='rig-hero-path'>
-                  <span className='rig-hero-path-label'>{path.label}</span>
-                  <span className='rig-hero-path-desc'>{path.desc}</span>
-                </SmartLink>
-              ))}
-            </div>
-          </Reveal>
-        </div>
+    <section className='brand-cover'>
+      <h1>
+        <img src='/brand/ignai/cover.webp' width='1942' height='809'
+          alt='IGNAI · 探索 · 连接 · 共创' />
+      </h1>
+      <div className='brand-actions'>
+        <SmartLink
+          href={cta1Url}
+          className='brand-primary'
+          data-analytics-event='click_join_community'
+          data-analytics-label='home_hero_primary'
+          data-analytics-prop-placement='home_hero'
+        >
+          {cta1Text}
+          <span aria-hidden='true'>↗</span>
+        </SmartLink>
+        <SmartLink
+          prefetch={false}
+          href={cta2Url}
+          className='brand-secondary'
+          data-analytics-event='click_view_records'
+          data-analytics-label='home_hero_secondary'
+          data-analytics-prop-placement='home_hero'
+        >
+          {cta2Text}
+          <span aria-hidden='true'>↓</span>
+        </SmartLink>
       </div>
     </section>
   )
 }
 
-function RigTrustStrip() {
-  const items = siteConfig('RIG_TRUST_ITEMS', CONFIG.RIG_TRUST_ITEMS)
-
+function RigSectionHead({ index, badge, title, sub, link, linkHref }) {
   return (
-    <section className='rig-trust-strip' aria-label='社区可信证据'>
-      {items.map(item => (
-        <span key={item} className='rig-trust-item'>
-          {item}
-        </span>
-      ))}
-    </section>
-  )
-}
-
-function RigTicker() {
-  const items = siteConfig('RIG_HERO_TICKER', CONFIG.RIG_HERO_TICKER)
-  const doubled = [...items, ...items]
-  return (
-    <div className='rig-ticker'>
-      <div className='rig-ticker-track'>
-        {doubled.map((t, i) => (
-          <span key={i}>
-            {t}
-            <span className='rig-ticker-dot'>◆</span>
-          </span>
-        ))}
+    <div className='rig-split-head'>
+      <div>
+        <p className='rig-section-index'>
+          <span>{index}</span>
+          {badge}
+        </p>
+        <h2 className='rig-section-title' dangerouslySetInnerHTML={{ __html: title }} />
+      </div>
+      <div className='rig-split-head-aside'>
+        {sub ? <p>{sub}</p> : null}
+        {link && linkHref ? (
+          <SmartLink href={linkHref} className='rig-text-link'>
+            {link}
+            <span aria-hidden='true'>→</span>
+          </SmartLink>
+        ) : null}
       </div>
     </div>
+  )
+}
+
+function RigWhoSection() {
+  const stats = siteConfig('RIG_WHO_STATS', CONFIG.RIG_WHO_STATS)
+
+  return (
+    <section id='about' className='rig-section rig-who'>
+      <Reveal>
+        <RigSectionHead
+          index={siteConfig('RIG_WHO_INDEX', CONFIG.RIG_WHO_INDEX)}
+          badge={siteConfig('RIG_WHO_BADGE', CONFIG.RIG_WHO_BADGE)}
+          title={siteConfig('RIG_WHO_TITLE', CONFIG.RIG_WHO_TITLE)}
+          sub={siteConfig('RIG_WHO_P1', CONFIG.RIG_WHO_P1)}
+          link={siteConfig('RIG_WHO_LINK', CONFIG.RIG_WHO_LINK)}
+          linkHref={siteConfig('RIG_WHO_LINK_URL', CONFIG.RIG_WHO_LINK_URL)}
+        />
+      </Reveal>
+      <Reveal delay={0.08}>
+        <p className='rig-who-support'>{siteConfig('RIG_WHO_P2', CONFIG.RIG_WHO_P2)}</p>
+      </Reveal>
+      <div className='rig-who-stats'>
+        {stats.map(stat => (
+          <div key={stat.label} className='rig-who-stat'>
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -802,37 +712,94 @@ function RigProblemSection() {
   )
 }
 
-function RigCapabilitiesSection() {
-  const badge = siteConfig('RIG_CAPS_BADGE', CONFIG.RIG_CAPS_BADGE)
-  const title = siteConfig('RIG_CAPS_TITLE', CONFIG.RIG_CAPS_TITLE)
-  const cards = siteConfig('RIG_CAPS_CARDS', CONFIG.RIG_CAPS_CARDS)
+function RigOpenLabSection() {
+  const cards = siteConfig('RIG_LAB_CARDS', CONFIG.RIG_LAB_CARDS)
 
   return (
-    <section className='rig-section'>
+    <section id='programs' className='rig-section'>
       <Reveal>
-        <div className='rig-badge'>
-          <svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
-            <polygon points='12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5' />
-          </svg>
-          {badge}
-        </div>
-      </Reveal>
-      <Reveal delay={0.08}>
-        <h2 className='rig-section-title' style={{ textAlign: 'center' }}>{title}</h2>
-      </Reveal>
-      <Reveal delay={0.12}>
-        <p className='rig-section-subline'>
-          每个动作都对应一种可沉淀的社区资产：活动、关系、内容、项目和公开记录。
-        </p>
+        <RigSectionHead
+          index={siteConfig('RIG_LAB_INDEX', CONFIG.RIG_LAB_INDEX)}
+          badge={siteConfig('RIG_LAB_BADGE', CONFIG.RIG_LAB_BADGE)}
+          title={siteConfig('RIG_LAB_TITLE', CONFIG.RIG_LAB_TITLE)}
+          sub={siteConfig('RIG_LAB_SUB', CONFIG.RIG_LAB_SUB)}
+        />
       </Reveal>
       <div className='rig-caps-grid' style={{ marginTop: '3rem' }}>
         {cards.map((card, i) => (
           <Reveal key={card.label} delay={i * 0.06}>
-            <div className='rig-cap-card'>
+            <SmartLink href={card.href || '/join'} className='rig-cap-card rig-cap-card--link'>
               <p className='rig-cap-label'>{card.label}</p>
               <p className='rig-cap-title'>{card.title}</p>
               <p className='rig-cap-desc'>{card.desc}</p>
-            </div>
+              {card.meta ? <p className='rig-cap-meta'>{card.meta}</p> : null}
+            </SmartLink>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function RigCommunityStories({ events }) {
+  const stories = normalizeEventList(events).filter(event =>
+    ['guanchai-conference-2026', 'ignai-xinzhili-hunan-2026', 'zhijisong-minicamp-changsha-2026'].includes(event.slug)
+  )
+  if (!stories.length) return null
+
+  return (
+    <section className='rig-section' id='community-stories'>
+      <Reveal>
+        <RigSectionHead
+          index='04'
+          badge='COMMUNITY STORIES'
+          title='把发生过的事，<br/>留给更多人看到。'
+          sub='活动、合作和共学留下的不只是一次相遇。打开每一篇记录，看看社区如何走进现场。'
+          link='查看全部活动'
+          linkHref='/events'
+        />
+      </Reveal>
+      <div className='rig-case-list'>
+        {stories.map(event => (
+          <Reveal key={event.slug}>
+            <SmartLink href={getEventHref(event)} className='rig-case-row'>
+              <strong>{event.dateText || '社区记录'}</strong>
+              <span><b>{event.title}</b><em>{event.excerpt || '查看活动背景、社区参与和相关记录。'}</em></span>
+              <i aria-hidden='true'>→</i>
+            </SmartLink>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function RigCasesSection() {
+  const cases = siteConfig('RIG_CASES', CONFIG.RIG_CASES)
+
+  return (
+    <section id='collaboration' className='rig-section'>
+      <Reveal>
+        <RigSectionHead
+          index={siteConfig('RIG_CASES_INDEX', CONFIG.RIG_CASES_INDEX)}
+          badge={siteConfig('RIG_CASES_BADGE', CONFIG.RIG_CASES_BADGE)}
+          title={siteConfig('RIG_CASES_TITLE', CONFIG.RIG_CASES_TITLE)}
+          sub={siteConfig('RIG_CASES_SUB', CONFIG.RIG_CASES_SUB)}
+          link={siteConfig('RIG_CASES_LINK', CONFIG.RIG_CASES_LINK)}
+          linkHref={siteConfig('RIG_CASES_LINK_URL', CONFIG.RIG_CASES_LINK_URL)}
+        />
+      </Reveal>
+      <div className='rig-case-list'>
+        {cases.map((item, index) => (
+          <Reveal key={item.title} delay={index * 0.05}>
+            <SmartLink href={item.href || '/partners'} className='rig-case-row'>
+              <strong>{item.category}</strong>
+              <span>
+                <b>{item.title}</b>
+                <em>{item.copy}</em>
+              </span>
+              <i aria-hidden='true'>→</i>
+            </SmartLink>
           </Reveal>
         ))}
       </div>
@@ -900,7 +867,6 @@ function RigFAQSection() {
   const badge = siteConfig('RIG_FAQ_BADGE', CONFIG.RIG_FAQ_BADGE)
   const title = siteConfig('RIG_FAQ_TITLE', CONFIG.RIG_FAQ_TITLE)
   const items = siteConfig('RIG_FAQ_ITEMS', CONFIG.RIG_FAQ_ITEMS)
-  const [openIdx, setOpenIdx] = useState(-1)
 
   return (
     <section className='rig-section'>
@@ -917,18 +883,16 @@ function RigFAQSection() {
       </Reveal>
       <div style={{ maxWidth: 720, margin: '3rem auto 0' }}>
         {items.map((item, i) => (
-          <Reveal key={i} delay={i * 0.05}>
-            <div className={`rig-faq-item ${openIdx === i ? 'rig-faq-item--open' : ''}`}>
-              <div className='rig-faq-q' onClick={() => setOpenIdx(openIdx === i ? -1 : i)}>
-                <span>{item.q}</span>
-                <svg className='rig-faq-chevron' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
-                  <polyline points='6 9 12 15 18 9' />
-                </svg>
-              </div>
-              <div className='rig-faq-a'>{item.a}</div>
-            </div>
+          <Reveal key={item.q} delay={i * 0.05}>
+            <details className='rig-faq-item'>
+              <summary className='rig-faq-q' style={{ cursor: 'pointer', listStyle: 'none' }}>
+                <span>{item.q}</span><span className='rig-faq-toggle' aria-hidden='true' />
+              </summary>
+              <div className='rig-faq-answer'><p>{item.a}</p>{item.href && <SmartLink href={item.href} className='rig-faq-link'>{item.link || '了解更多'} →</SmartLink>}</div>
+            </details>
           </Reveal>
         ))}
+        <div className='mt-8 text-center'><SmartLink href='/join' className='ignai-cta-secondary'>联系社区 →</SmartLink></div>
       </div>
     </section>
   )
@@ -939,26 +903,47 @@ function RigCTASection() {
   const sub = siteConfig('RIG_CTA_SUB', CONFIG.RIG_CTA_SUB)
   const btn = siteConfig('RIG_CTA_BTN', CONFIG.RIG_CTA_BTN)
   const btnUrl = siteConfig('RIG_CTA_BTN_URL', CONFIG.RIG_CTA_BTN_URL)
+  const btn2 = siteConfig('RIG_CTA_BTN_2', CONFIG.RIG_CTA_BTN_2)
+  const btn2Url = siteConfig('RIG_CTA_BTN_2_URL', CONFIG.RIG_CTA_BTN_2_URL)
 
   return (
     <section className='rig-cta'>
       <div className='rig-cta-glow' />
       <Reveal>
+        <p className='rig-section-index rig-section-index--center'>
+          <span>{siteConfig('RIG_CTA_INDEX', CONFIG.RIG_CTA_INDEX)}</span>
+          {siteConfig('RIG_CTA_BADGE', CONFIG.RIG_CTA_BADGE)}
+        </p>
         <h2 className='rig-cta-title'>{title}</h2>
       </Reveal>
       <Reveal delay={0.1}>
         <p className='rig-cta-sub'>{sub}</p>
       </Reveal>
       <Reveal delay={0.2}>
-        <SmartLink
-          href={btnUrl}
-          className='rig-btn rig-btn--heat'
-          data-analytics-event='click_join_community'
-          data-analytics-label='home_bottom_cta'
-          data-analytics-prop-placement='home_bottom_cta'
-        >
-          {btn}
-        </SmartLink>
+        <div className='rig-cta-actions'>
+          <SmartLink
+            href={btnUrl}
+            className='rig-btn rig-btn--heat'
+            data-analytics-event='click_join_community'
+            data-analytics-label='home_bottom_cta'
+            data-analytics-prop-placement='home_bottom_cta'
+          >
+            {btn}
+            <span aria-hidden='true'>↗</span>
+          </SmartLink>
+          {btn2 && btn2Url ? (
+            <SmartLink
+              href={btn2Url}
+              className='rig-btn rig-btn--outline'
+              data-analytics-event='click_partnership'
+              data-analytics-label='home_bottom_cta_secondary'
+              data-analytics-prop-placement='home_bottom_cta'
+            >
+              {btn2}
+              <span aria-hidden='true'>→</span>
+            </SmartLink>
+          ) : null}
+        </div>
       </Reveal>
     </section>
   )

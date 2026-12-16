@@ -1,7 +1,8 @@
 import {
   fetchEventsFromOfficialAPI,
   fetchGlobalAllData,
-  fetchMembersFromOfficialAPI
+  fetchMembersFromOfficialAPI,
+  fetchRecordsFromOfficialAPI
 } from '@/lib/db/SiteDataApi'
 import { getStaticProps } from '@/pages/index'
 
@@ -18,6 +19,7 @@ jest.mock('@/lib/db/SiteDataApi', () => ({
   fetchEventsFromOfficialAPI: jest.fn(),
   fetchGlobalAllData: jest.fn(),
   fetchMembersFromOfficialAPI: jest.fn(),
+  fetchRecordsFromOfficialAPI: jest.fn(),
   getMembersForScatter: jest.fn(({ allMembers }) => allMembers),
   getPostBlocks: jest.fn()
 }))
@@ -36,6 +38,7 @@ describe('pages/index', () => {
     fetchEventsFromOfficialAPI.mockReset()
     fetchGlobalAllData.mockReset()
     fetchMembersFromOfficialAPI.mockReset()
+    fetchRecordsFromOfficialAPI.mockReset().mockResolvedValue([])
     fetchMembersFromOfficialAPI.mockResolvedValue([])
     delete process.env.EXPORT
   })
@@ -75,5 +78,17 @@ describe('pages/index', () => {
       status: 'ongoing',
       coverPosition: 'center 75%'
     })
+  })
+
+  it('reuses the global records and recovers when they are unavailable', async () => {
+    const records = [{ id: 'rec', slug: 'community' }]
+    fetchEventsFromOfficialAPI.mockResolvedValue([])
+    fetchGlobalAllData.mockResolvedValueOnce({ allPages: [], allRecords: records })
+    await getStaticProps({ locale: 'zh-CN' })
+    expect(fetchRecordsFromOfficialAPI).not.toHaveBeenCalled()
+    fetchGlobalAllData.mockResolvedValueOnce({ allPages: [], allRecords: [] })
+    fetchRecordsFromOfficialAPI.mockResolvedValueOnce(records)
+    const result = await getStaticProps({ locale: 'zh-CN' })
+    expect(result.props.allRecords).toEqual(records)
   })
 })
