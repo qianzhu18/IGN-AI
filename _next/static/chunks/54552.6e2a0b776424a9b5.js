@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[54552],{54552:function(e,r,s){s.r(r);var n=s(47041),t=s(43592),a=s(79928);r.default=()=>((0,t.useEffect)(()=>{(0,a.loadExternalResource)("/IGN-AI/js/starrySky.js","js").then(e=>{window.renderStarrySky&&window.renderStarrySky()})},[]),(0,n.jsx)(n.Fragment,{}))}}]);

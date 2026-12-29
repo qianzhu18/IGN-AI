@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[39045],{39045:function(e,s,t){t.r(s);var n=t(47041),r=t(43592),w=t(79928);s.default=()=>((0,r.useEffect)(()=>((0,w.loadExternalResource)("/IGN-AI/js/nest.js","js").then(e=>{window.createNest&&window.createNest()}),()=>window.destroyNest&&window.destroyNest()),[]),(0,n.jsx)(n.Fragment,{}))}}]);

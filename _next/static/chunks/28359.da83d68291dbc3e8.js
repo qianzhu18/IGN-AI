@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[28359],{28359:function(a,e,r){r.r(e);var s=r(47041),u=r(43592),t=r(79928);e.default=()=>((0,u.useEffect)(()=>((0,t.loadExternalResource)("/IGN-AI/js/sakura.js","js").then(a=>{window.createSakura&&window.createSakura({})}),()=>window.destroySakura&&window.destroySakura()),[]),(0,s.jsx)(s.Fragment,{}))}}]);
